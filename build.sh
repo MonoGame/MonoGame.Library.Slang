@@ -35,9 +35,21 @@ fi
 pushd "$ROOT_DIR/slang" > /dev/null
 
 if [[ "$OSTYPE" == "msys" || "$OSTYPE" == "cygwin" ]]; then
-  # Windows
-  cmake --preset vs2022 "${CMAKE_ARGS[@]}" -DCMAKE_CXX_FLAGS_RELEASE="-MD -O1 -Ob1 -DNDEBUG"
-  cmake --build --preset vs2022-release --parallel
+
+  # For Windows default to vs2026 if found, otherwise vs2022.
+  VS_WHERE="/c/Program Files (x86)/Microsoft Visual Studio/Installer/vswhere.exe"
+  VS_MAJOR=$("$VS_WHERE" -latest -property installationVersion 2>/dev/null | cut -d. -f1 || echo "17")
+  
+  if [[ "$VS_MAJOR" == "18" ]]; then
+    VS_PRESET="vs2026"    
+  else
+    VS_PRESET="vs2022"
+  fi
+  
+  echo "Using CMake with $VS_PRESET"
+  cmake --preset "$VS_PRESET" "${CMAKE_ARGS[@]}" -DCMAKE_CXX_FLAGS_RELEASE="-MD -O1 -Ob1 -DNDEBUG"
+  cmake --build --preset "${VS_PRESET}-release" --parallel
+  
 else
   # Mac and Linux
   cmake --preset default "${CMAKE_ARGS[@]}" -DCMAKE_CXX_FLAGS_RELEASE="-Os -DNDEBUG"
