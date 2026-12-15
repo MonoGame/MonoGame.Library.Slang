@@ -60,7 +60,7 @@ REQUIRED_LIBS=(
   "core"
   "miniz"
   "lz4"
-  "cmark"
+  "cmark-gfm"
 )
 
 for lib in "${REQUIRED_LIBS[@]}"; do
