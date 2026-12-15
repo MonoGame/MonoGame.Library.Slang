@@ -68,20 +68,20 @@ jobs:
           path: combined/
           merge-multiple: true
           
-      - name: Create the multiplatform archive
-        run: |
-          cd combined
-          zip -r ../slang-static-all.zip include/ lib/
-
-      - name: Upload combined zip artifact
+      - name: Upload the combined artifact
         uses: actions/upload-artifact@v4
         with:
           name: slang-static-all
-          path: slang-static-all.zip
-
-      - name: Attach to GitHub Release (on tag push)
+          path: combined/
+          
+      - name: Create a zip on tag push
+        if: startsWith(github.ref, 'refs/tags/')
+        run: |
+          cd combined
+          zip -r ../slang-static-all.zip include/ lib/
+          
+      - name: Publish the release on tag push
         if: startsWith(github.ref, 'refs/tags/')
         uses: softprops/action-gh-release@v2
         with:
           files: slang-static-all.zip
-    
