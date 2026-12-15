@@ -1,2 +1,4 @@
 # MonoGame.Library.Slang
-MonoGame Slang build repo
+This is our repo for building Slang static libraries for the MonoGame shader compiler on Windows, Mac, and Linux.
+
+
