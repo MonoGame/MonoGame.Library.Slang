@@ -1,7 +1,5 @@
 # MonoGame - Copyright (C) MonoGame Foundation, Inc
 
-# Run the set of hosted smoke tests on a successful build
-
 name: Build Slang
 
 on: [push, pull_request, workflow_dispatch]
@@ -23,6 +21,9 @@ jobs:
           - name: win-x64
             os: windows-2022
             os_archs: ""
+          - name: win-arm64
+            os: windows-11-arm
+            os_archs: ""
           - name: linux-x64
             os: ubuntu-24.04
             os_archs: ""
@@ -34,7 +35,7 @@ jobs:
 
     steps:
       - name: Checkout repository with submodules
-        uses: actions/checkout@v4
+        uses: actions/checkout@v5
         with:
           submodules: recursive
           fetch-depth: 0 # Slang needs this for a version check
@@ -51,7 +52,7 @@ jobs:
         run: ./build.sh "${{ matrix.name }}" "${{ matrix.os_archs }}"
         
       - name: Upload the final install folder
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v5
         with:
           name: slang-static-${{ matrix.name }}
           path: install/
@@ -62,14 +63,14 @@ jobs:
     
     steps:
       - name: Download the platform artifacts
-        uses: actions/download-artifact@v4
+        uses: actions/download-artifact@v5
         with:
           pattern: slang-static-*
           path: combined/
           merge-multiple: true
           
       - name: Upload the combined artifact
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v5
         with:
           name: slang-static-all
           path: combined/
@@ -78,7 +79,7 @@ jobs:
         if: startsWith(github.ref, 'refs/tags/')
         run: |
           cd combined
-          zip -r ../slang-static-all.zip include/ lib/
+          zip -r ../slang-static-all.zip .
           
       - name: Publish the release on tag push
         if: startsWith(github.ref, 'refs/tags/')
